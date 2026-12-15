@@ -1,4 +1,7 @@
 import copy
+import json
+from pathlib import Path
+import re
 import unittest
 from analyze import balanced, model, render
 
@@ -56,6 +59,22 @@ class WorkforceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"duplicate"):
             model(f)
         self.assertNotIn("</script>",render("<!-- WAVE_DATA -->",{"payload":"</script>"}))
+
+    def test_committed_demo_matches_snapshot_metadata(self):
+        here = Path(__file__).parent
+        artifact = (here / "index.html").read_text(encoding="utf-8")
+        payload = re.search(r'<script type="application/json" id="case-data">(.*?)</script>', artifact).group(1)
+        demo = json.loads(payload)
+        manifest = json.loads((here / "verification.json").read_text(encoding="utf-8"))
+        self.assertEqual(demo["snapshotSha256"], manifest["sharedSnapshotSha256"])
+        self.assertEqual(demo["examples"], manifest["demoWaves"])
+        self.assertEqual(set(demo["examples"]), {r[0] for r in demo["waves"]})
+        self.assertTrue(demo["examplesOnly"])
+        self.assertIn("https://rangane90.github.io/rangane90/lean/warehouse-case/", artifact)
+        self.assertEqual({k: manifest["summary"][k] for k in demo["summary"]}, demo["summary"])
+        for _, _, planned, mapped, _, allocations in demo["waves"]:
+            self.assertEqual(sum(r[1] for r in allocations), planned)
+            self.assertLessEqual(mapped, planned)
 
 if __name__ == "__main__":
     unittest.main()

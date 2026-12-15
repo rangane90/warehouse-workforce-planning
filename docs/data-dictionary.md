@@ -19,3 +19,8 @@ Outputs:
 ## Assumptions and validations
 
 Local boundaries convert to UTC before computing elapsed hours; ambiguous or nonexistent local boundary times and overlapping shifts are rejected. The three shift input files must cover identical keys. Staffing changes cannot produce negative present headcount. Group overtime requires at least one present worker, incurs hours only for whole lines actually completed, and doesn't exceed the input cap. Regular cost uses full paid attendance, not just active picking time; pay rules and labor standards are not inferred. A 100% productive share after unpaid breaks in the published fixture makes the hand check transparent, not a staffing forecast.
+
+
+Shift boundaries must be offset-free local wall times (for example `06:00`), interpreted
+using the IANA timezone column; do not put `Z` or a numeric offset in a shift-boundary
+field. Numeric model inputs reject non-finite values such as NaN or Infinity.

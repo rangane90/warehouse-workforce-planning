@@ -5,7 +5,7 @@ import csv
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
-from decimal import Decimal as D, ROUND_CEILING
+from decimal import Decimal as D, InvalidOperation, ROUND_CEILING
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -13,6 +13,17 @@ from zoneinfo import ZoneInfo
 def read(folder, filename):
     with (Path(folder) / filename).open(newline="", encoding="utf-8") as file:
         return list(csv.DictReader(file))
+
+
+def finite_decimal(value, name):
+    """Parse a model input with a field-specific error and no non-finite values."""
+    try:
+        decimal = D(value)
+    except (InvalidOperation, TypeError, ValueError):
+        raise ValueError(f"{name} must be a finite decimal") from None
+    if not decimal.is_finite():
+        raise ValueError(f"{name} must be a finite decimal")
+    return decimal
 
 
 def keyed(rows):
@@ -37,6 +48,8 @@ def aware(local, zone):
 
 def elapsed(day, start_local, end_local, timezone):
     start_time, end_time = time.fromisoformat(start_local), time.fromisoformat(end_local)
+    if start_time.tzinfo is not None or end_time.tzinfo is not None:
+        raise ValueError("Shift boundaries must be local times without UTC offsets; use the timezone column")
     if start_time == end_time:
         raise ValueError("Identical shift start and end")
     zone = ZoneInfo(timezone)
@@ -110,9 +123,10 @@ def load(folder):
         shift = Shift(*key, start, finish, hours, int(row["break_minutes"]),
                       int(row["minimum_headcount"]), int(w["new_lines"]),
                       int(w["opening_carryover"]), int(s["scheduled_headcount"]),
-                      int(s["absent_headcount"]), D(s["productive_share"]),
-                      D(s["overtime_cap_hours"]), D(s["regular_eur_per_hour"]),
-                      D(s["overtime_eur_per_hour"]))
+                      int(s["absent_headcount"]), finite_decimal(s["productive_share"], "productive_share"),
+                      finite_decimal(s["overtime_cap_hours"], "overtime_cap_hours"),
+                      finite_decimal(s["regular_eur_per_hour"], "regular_eur_per_hour"),
+                      finite_decimal(s["overtime_eur_per_hour"], "overtime_eur_per_hour"))
         shift.validate()
         shifts.append(shift)
     shifts.sort(key=lambda s: (s.site, s.start))
@@ -127,7 +141,7 @@ def load(folder):
     rate_rows = read(folder, "rates.csv")
     if len(rate_rows) != 1 or rate_rows[0]["operation"] != "pick_pack":
         raise ValueError("Exactly one pick_pack rate is required")
-    rate = D(rate_rows[0]["lines_per_person_hour"])
+    rate = finite_decimal(rate_rows[0]["lines_per_person_hour"], "lines_per_person_hour")
     if rate <= 0:
         raise ValueError("Productivity rate must be positive")
     scenarios = []
@@ -136,7 +150,7 @@ def load(folder):
         target = key if any(key) else None
         if target and target not in calendar:
             raise ValueError(f"Unknown scenario target: {target}")
-        scenario = Scenario(row["scenario"], row["label"], D(row["volume_multiplier"]),
+        scenario = Scenario(row["scenario"], row["label"], finite_decimal(row["volume_multiplier"], "volume_multiplier"),
                             int(row["extra_absence"]), bool(int(row["enable_overtime"])), target,
                             int(row["extra_headcount"]))
         if (min(scenario.volume_multiplier, scenario.extra_absence, scenario.extra_headcount) < 0

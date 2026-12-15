@@ -112,7 +112,7 @@ def main():
         report["waves"] = [r for r in report["waves"] if r[0] in approved]
     report["examplesOnly"] = args.examples_only
     report["snapshotSha256"] = hashlib.sha256(raw).hexdigest()
-    args.output.write_text(render((HERE / "template.html").read_text(encoding="utf-8"), report), encoding="utf-8")
+    args.output.write_text(render((HERE / "template.html").read_text(encoding="utf-8"), report), encoding="utf-8", newline="\n")
     print(json.dumps({k:report[k] for k in ("defaultWave","stats","snapshotSha256")}, indent=2))
 
 

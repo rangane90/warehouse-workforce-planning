@@ -2,6 +2,7 @@ from dataclasses import replace
 from datetime import date
 from decimal import Decimal as D
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -96,3 +97,18 @@ def test_cli_repeatability(tmp_path):
     for name in ("scenario_summary.csv", "shift_capacity.csv", "shift_heatmap.svg"):
         assert (a / name).read_bytes() == (b / name).read_bytes() == (ROOT / "reports" / name).read_bytes()
     assert "svg" in ET.parse(a / "shift_heatmap.svg").getroot().tag
+
+
+@pytest.mark.parametrize("clock", ["06:00+03:00", "06:00Z"])
+def test_shift_boundaries_use_local_wall_times(clock):
+    with pytest.raises(ValueError, match="without UTC offsets"):
+        elapsed(date(2027, 1, 4), clock, "14:00", "Europe/Berlin")
+
+
+@pytest.mark.parametrize("bad_rate", ["NaN", "Infinity", "-Infinity", "not-a-number"])
+def test_invalid_productivity_rate_names_field(tmp_path, bad_rate):
+    shutil.copytree(FIXTURES, tmp_path / "fixtures")
+    rates = tmp_path / "fixtures" / "rates.csv"
+    rates.write_text(f"operation,lines_per_person_hour\npick_pack,{bad_rate}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="lines_per_person_hour must be a finite decimal"):
+        load(rates.parent)
