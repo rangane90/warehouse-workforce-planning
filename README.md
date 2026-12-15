@@ -2,6 +2,8 @@
 
 [Open the live demo](https://rangane90.github.io/rangane90/workforce/) · [See the full portfolio](https://github.com/rangane90)
 
+> **New: published warehouse data.** [Explore the linked footwear case](https://rangane90.github.io/rangane90/workforce/warehouse-case/) or read the [method and results](real_data/README-case.md). Compare planned workload across the same operators, then [open the matching Lean route](https://rangane90.github.io/rangane90/lean/warehouse-case/?wave=39770). The original shift-planning demo below uses fictional data.
+
 **Where do staffing shortfalls build up, and what is each recovery option worth?** This fictional industrial warehouse case turns demand, breaks, absences and overtime caps into a shift-by-shift staffing decision.
 
 ![Shift backlog heatmap for baseline, peak, absence and recovery options.](reports/shift_heatmap.svg)

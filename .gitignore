@@ -2,3 +2,7 @@
 __pycache__/
 .pytest_cache/
 *.pyc
+
+# Local warehouse source and generated work files
+/.warehouse-source/
+/.warehouse-build/

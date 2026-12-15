@@ -1,0 +1,36 @@
+{
+  "source": {
+    "doi": "10.17632/pf2w725pw3.1",
+    "url": "https://data.mendeley.com/datasets/pf2w725pw3/1",
+    "license": "CC BY 4.0"
+  },
+  "sharedSnapshotSha256": "080dabc742197fd04e56af283dae02d9a5157ad036a82cd1c416b71d82934b44",
+  "summary": {
+    "orderRows": 122370,
+    "pickRows": 215192,
+    "orderUnits": 228195,
+    "pickUnits": 215192,
+    "sharedWaves": 9707,
+    "orderOnlyWaves": 77,
+    "pickOnlyWaves": 0,
+    "mappedPickRows": 191583,
+    "mappedPickUnits": 191583,
+    "firstOrder": "2023-01-05T07:42",
+    "lastOrder": "2023-10-19T07:18",
+    "matchedWaveProduct": 59007,
+    "orderOnlyWaveProduct": 3344,
+    "pickOnlyWaveProduct": 0,
+    "unmatchedDemandAtWaveProduct": 13003,
+    "excessPlanAtWaveProduct": 0,
+    "waveOperatorSetMismatches": 102
+  },
+  "demoWaves": [
+    "39770",
+    "36506",
+    "37320",
+    "36143",
+    "42484",
+    "33194",
+    "33216"
+  ]
+}
